@@ -1,0 +1,31 @@
+{
+  "mode": "full",
+  "dataset": "nq",
+  "input_path": "data/processed/nq_claims.jsonl",
+  "human_input_glob": "data/human_nq/*.jsonl",
+  "output_dir": "results/nq",
+  "scorer": {
+    "type": "deberta",
+    "model_name_or_path": "microsoft/deberta-v3-large",
+    "score_field": "score",
+    "batch_size": 16,
+    "max_length": 320
+  },
+  "calibration": {
+    "unsupported_size": 2000,
+    "seed": 42,
+    "split": "calibration"
+  },
+  "experiment": {
+    "alpha": 0.10,
+    "alphas": [0.05, 0.10, 0.15, 0.20],
+    "methods": ["bh", "by"],
+    "bootstrap_samples": 1000,
+    "bootstrap_seed": 123,
+    "seeds": [42, 123, 456, 789, 1024]
+  },
+  "adaptive": {
+    "lead_score_quantile": 0.20,
+    "top2_gap": 0.05
+  }
+}

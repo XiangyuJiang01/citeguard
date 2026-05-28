@@ -1,0 +1,22 @@
+{
+  "mode": "smoke",
+  "dataset": "smoke",
+  "input_path": "data/smoke/claims.jsonl",
+  "output_dir": "results/smoke_alpha",
+  "base_config": "configs/smoke.yaml",
+  "scorer": {
+    "type": "mock",
+    "score_field": "score"
+  },
+  "calibration": {
+    "unsupported_size": 6,
+    "seed": 42,
+    "split": "calibration"
+  },
+  "experiment": {
+    "alphas": [0.05, 0.10, 0.15, 0.20],
+    "methods": ["bh", "by"],
+    "bootstrap_samples": 200,
+    "bootstrap_seed": 123
+  }
+}

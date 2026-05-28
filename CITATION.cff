@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated paper."
+title: "CiteGuard: Conformal False-Discovery Control for Faithful Retrieval-Augmented Generation"
+authors:
+  - family-names: Jiang
+    given-names: Xiangyu
+    affiliation: "School of Computing and Artificial Intelligence, Southwestern University of Finance and Economics"
+    email: xj70@sussex.ac.uk
+license: MIT
+type: software
+repository-code: "https://github.com/XiangyuJiang01/citeguard"
+preferred-citation:
+  type: conference-paper
+  title: "CiteGuard: Conformal False-Discovery Control for Faithful Retrieval-Augmented Generation"
+  authors:
+    - family-names: Jiang
+      given-names: Xiangyu
+      affiliation: "Southwestern University of Finance and Economics"
+  collection-title: "Proceedings of the 43rd International Conference on Machine Learning (ICML)"
+  year: 2026
+  publisher:
+    name: "PMLR"
