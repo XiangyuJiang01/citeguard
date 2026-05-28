@@ -14,7 +14,8 @@ We run BH, BY, and the adaptive variant under five regimes:
   4. strong correlation       rho=0.85 (stress test of PRDS)
   5. avalanche: with prob p, all m_test claims become null with shifted mean
      (breaks exchangeability => null p-values are NOT super-uniform => BH fails;
-     BY's 1/c(m) safety factor is expected to absorb the violation.)
+     BY is more conservative, but no procedure has a finite-sample guarantee
+     once exchangeability itself is violated.)
 
 The pipeline mirrors the per-answer FDR setup in the paper: each Monte Carlo
 trial corresponds to one "answer" with m_test claims, and we report:
@@ -180,14 +181,14 @@ def run_scenario(
 
     bookkeeping = {
         a: {
-            mth: {"fdp_per_trial": [], "tpr_per_trial": [], "V_total": 0, "R_total": 0, "TP_total": 0, "P_total": 0}
+            mth: {"fdp_per_trial": [], "tpr_per_trial": [], "R_per_trial": [], "V_total": 0, "R_total": 0, "TP_total": 0, "P_total": 0}
             for mth in methods
         }
         for a in alphas
     }
 
     t0 = time.time()
-    for trial in range(n_trials):
+    for _ in range(n_trials):
         cal, test, labels = generator(rng, n_cal, m_test, pi0, mu0, mu1, **gen_kwargs)
         lead_threshold = float(np.quantile(cal, lead_quantile))
         per_trial = run_one_trial(cal, test, labels, alphas, methods, lead_threshold)
@@ -197,6 +198,7 @@ def run_scenario(
                 bk = bookkeeping[alpha][method]
                 bk["fdp_per_trial"].append(V / max(1, R))
                 bk["tpr_per_trial"].append(TP / max(1, P))
+                bk["R_per_trial"].append(R)
                 bk["V_total"] += V
                 bk["R_total"] += R
                 bk["TP_total"] += TP
@@ -211,13 +213,14 @@ def run_scenario(
             bk = bookkeeping[alpha][method]
             fdp = np.asarray(bk["fdp_per_trial"], dtype=float)
             tpr = np.asarray(bk["tpr_per_trial"], dtype=float)
+            accepted = np.asarray(bk["R_per_trial"], dtype=float)
             summary["alphas"][f"{alpha:.2f}"][method] = {
                 "fdr_per_answer": float(fdp.mean()),
                 "fdr_per_answer_se": float(fdp.std(ddof=1) / np.sqrt(len(fdp))) if len(fdp) > 1 else 0.0,
                 "fdr_pooled": (bk["V_total"] / bk["R_total"]) if bk["R_total"] > 0 else 0.0,
                 "power": float(tpr.mean()),
                 "power_se": float(tpr.std(ddof=1) / np.sqrt(len(tpr))) if len(tpr) > 1 else 0.0,
-                "abstention": float(np.mean([1.0 - r / m_test for r in [(R / 1) for R in [bk["R_total"]]]])),
+                "abstention": float(np.mean(1.0 - accepted / m_test)) if len(accepted) else 0.0,
                 "n_trials": int(len(fdp)),
                 "fdr_violation": bool(fdp.mean() > alpha + 1e-9),
             }

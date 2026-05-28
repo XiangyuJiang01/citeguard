@@ -194,7 +194,12 @@ def main() -> None:
     parser.add_argument("--methods", nargs="+", default=["bh", "by", "adaptive"])
     parser.add_argument("--seeds", type=int, nargs="+", default=[42, 123, 456, 789, 1024])
     parser.add_argument("--cal-frac", type=float, default=0.5, help="Fraction of questions held out for calibration")
-    parser.add_argument("--n-cal", type=int, default=2000, help="Re-sample size for the null pool (with replacement)")
+    parser.add_argument(
+        "--n-cal",
+        type=int,
+        default=2000,
+        help="Maximum number of null calibration scores to sample without replacement; uses all available null scores if fewer.",
+    )
     parser.add_argument("--bootstrap-samples", type=int, default=200)
     args = parser.parse_args()
 
